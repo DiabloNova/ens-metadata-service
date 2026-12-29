@@ -70,6 +70,11 @@ app.use(
   })
 );
 
+// Prevent cross-origin documents from retaining a reference to this window.
+app.use(
+  helmet.crossOriginOpenerPolicy({ policy: 'same-origin' })
+);
+
 // Compress responses to improve performance, unless explicitly disabled
 app.use(compression({ filter: shouldCompress }));
 

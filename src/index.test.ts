@@ -221,6 +221,20 @@ test('get welcome message', async (t: ExecutionContext<TestContext>) => {
   t.deepEqual(result, 'Well done mate To see more go to "/docs"!');
 });
 
+test('sets Cross-Origin-Opener-Policy on successful and not-found responses', async (t: ExecutionContext<TestContext>) => {
+  const success = await got('', {
+    prefixUrl: SERVER_URL.toString(),
+  });
+  t.is(success.headers['cross-origin-opener-policy'], 'same-origin');
+
+  const notFound = await got('missing-coop-test-route', {
+    prefixUrl: SERVER_URL.toString(),
+    throwHttpErrors: false,
+  });
+  t.is(notFound.statusCode, 404);
+  t.is(notFound.headers['cross-origin-opener-policy'], 'same-origin');
+});
+
 test('get /:contractAddress/:tokenId for domain (wrappertest3.eth)', async (t: ExecutionContext<TestContext>) => {
   const result: Metadata = await got(
     `${METADATA_PATH}/${wrappertest3.namehash}`,
